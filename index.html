@@ -1,0 +1,1107 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Name</title>
+<style>
+:root{
+  --navy:#00263E;--bg:#eef1f4;--surface:#fff;--ink:#12212c;--muted:#5b6b78;--line:#d3dae0;
+  --accent:#00263E;--accent-ink:#fff;--soft:#e6edf2;--field:#f8fafb;
+  --danger:#a8231b;--info:#e8f1f8;--info-ink:#1d4a66;
+  --led:#1d5bd6;--led-ink:#fff;--led-bg:#e7efff;--led-field:#f5f8ff;
+  --green:#34a56f;--yellow:#f6d34a;--red:#e0463c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1620;--surface:#112331;--ink:#e7eef3;--muted:#93a6b4;--line:#264155; --accent:#6fb6e0;--accent-ink:#00263E;--soft:#17344a;--field:#0d1c28; --danger:#ff8a80;--info:#17344a;--info-ink:#bcd9ec; --led:#6ea0ff;--led-ink:#06142e;--led-bg:#12284f;--led-field:#0e2040; color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0a1620;--surface:#112331;--ink:#e7eef3;--muted:#93a6b4;--line:#264155; --accent:#6fb6e0;--accent-ink:#00263E;--soft:#17344a;--field:#0d1c28; --danger:#ff8a80;--info:#17344a;--info-ink:#bcd9ec; --led:#6ea0ff;--led-ink:#06142e;--led-bg:#12284f;--led-field:#0e2040; color-scheme:dark;}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);padding:.45rem .95rem;min-height:40px}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+:is(button,input,textarea):focus-visible{outline:3px solid #6fb6e0;outline-offset:1px}
+input:not([type=checkbox]),textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:.5rem .6rem}
+textarea{min-height:84px;resize:vertical}
+
+/* Header: title | clock, then one toolbar row, then contact */
+header{background:var(--navy);color:#fff;padding-block:1rem;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem 1.5rem;align-items:center}
+.titlebox{min-width:0}
+.titlebox input{display:block;max-width:100%;background:transparent;color:inherit;border:1px solid transparent;padding:.1rem .35rem;margin-inline-start:-.35rem}
+.titlebox input:hover{border-color:#5f7f94}
+.titlebox input:focus{border-color:#fff;background:rgba(255,255,255,.08)}
+.t1{font-size:1.25rem;font-weight:600}
+.t2{color:#a9c0d0;font-size:.85rem}
+.clock{display:flex;align-items:center;gap:.9rem;color:#a9c0d0;font-size:.85rem;font-variant-numeric:tabular-nums}
+.clock .tm{display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.clock b{color:#fff;font-size:1.9rem;font-weight:600;line-height:1}
+.clock .zone{font-size:.7rem;letter-spacing:.04em;white-space:nowrap}
+.clock .dates{display:flex;flex-direction:column;gap:.1rem;padding-inline-start:.9rem;border-inline-start:1px solid #1d4560}
+.clock .dates span:first-child{color:#fff}
+.toolbar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.toolbar #langBtn{margin-inline-start:auto}
+header button{white-space:nowrap;background:transparent;color:#fff;border-color:#5f7f94}
+header button:hover{border-color:#fff}
+header button.main{background:#fff;color:var(--navy);border-color:#fff;font-weight:600}
+.contact{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.5rem;padding-top:.6rem;border-top:1px solid #1d4560;color:#a9c0d0;font-size:.85rem}
+.contact a{color:inherit;text-decoration:none;padding:.15rem 0}
+.contact a:hover b{text-decoration:underline}
+.contact a:focus-visible{outline-color:#fff}
+.contact b{color:#fff;font-weight:600}
+
+/* More menu */
+.more{position:relative}
+.more summary{list-style:none;cursor:pointer;border:1px solid #5f7f94;border-radius:6px;padding:.45rem .95rem;min-height:40px;display:flex;align-items:center;gap:.4rem}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"▾"}
+.more summary:hover{border-color:#fff}
+.menu{position:absolute;inset-inline-end:0;top:calc(100% + .3rem);z-index:5;min-width:13rem;display:flex;flex-direction:column;gap:.3rem;padding:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.menu button{width:100%;text-align:start;color:var(--ink);background:var(--surface);border-color:var(--line)}
+.menu button.danger{color:var(--danger)}
+.mgroup{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:.1rem .3rem 0}
+.mgroup:not(:first-child){border-top:1px solid var(--line);margin-top:.35rem;padding-top:.6rem}
+
+/* Confirmation: floats over the page, so nothing underneath moves */
+.dialog{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.5);padding:calc(1rem + env(safe-area-inset-top,0px)) calc(1rem + env(safe-area-inset-right,0px)) calc(1rem + env(safe-area-inset-bottom,0px)) calc(1rem + env(safe-area-inset-left,0px))}
+.dlg{width:100%;max-width:22rem;background:var(--surface);border-radius:10px;padding:1.2rem;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dlg p{margin:0 0 1rem}
+.dlg.disc{max-width:28rem;max-height:100%;overflow:auto}
+.dlg h2{margin:0 0 .6rem;font-size:1.15rem;color:var(--accent)}
+.dlg ul{margin:.5rem 0 1rem;padding-inline-start:1.2rem}
+.dlg li{margin:.35rem 0}
+.dlg .btns{align-items:center}
+.dlg .btns .link{margin-inline-end:auto}
+.dlg .btns .ok{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dlg .btns{display:flex;gap:.5rem;justify-content:flex-end}
+.dlg .danger{color:var(--danger);border-color:var(--danger)}
+
+.banner{max-width:1500px;margin:1rem auto 0;background:var(--info);color:var(--info-ink);border-radius:6px;padding:.55rem .9rem;font-size:.85rem;border-inline-start:4px solid var(--info-ink)}
+.banner.warn{background:var(--soft);color:var(--danger);border-inline-start-color:var(--danger)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Layout: patients | form | tasks */
+main{display:grid;grid-template-columns:210px minmax(0,1fr) 330px;grid-template-areas:"pts form side";gap:1rem;padding:1rem 0 1.5rem;max-width:1500px;margin:0 auto}
+#plist{grid-area:pts;align-self:start;position:sticky;top:1rem}
+#form{grid-area:form;display:flex;flex-direction:column;gap:1rem}
+#emptyBox,#viewBox{grid-area:1/1/2/-1}   /* full-width panels: no patients, or the View page */
+aside{grid-area:side;align-self:start;position:sticky;top:1rem}
+@media (max-width:1100px){
+  main{grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"pts pts" "form side"}
+  #plist,aside{position:static}
+  #emptyBox,#viewBox{grid-area:auto;grid-column:1/-1}
+  #plist .pl{flex-direction:row;overflow-x:auto}
+  #plist .pt{min-width:170px;width:auto;flex:none}
+}
+@media (max-width:900px){
+  main{grid-template-columns:1fr;grid-template-areas:"pts" "form" "side"}
+  /* Phones: all patients stay visible in one row you can swipe sideways; the selected one is scrolled into view */
+  #plist .pl{flex-direction:row;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  #plist .pt{min-width:150px;width:auto;flex:none}
+  #plist .pt.add{min-width:120px}
+}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.head{display:flex;align-items:center;gap:.65rem;padding:.65rem 1.1rem;background:var(--soft);border-bottom:1px solid var(--line)}
+.head h2{margin:0;font-size:1rem;font-weight:600;color:var(--accent)}
+.head .push{margin-inline-start:auto}
+.head .muted{font-size:.8rem;color:var(--muted)}
+.iconbtn{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:8px}
+.iconbtn svg{width:22px;height:22px}
+.letter{display:grid;place-items:center;flex:none;width:1.8rem;height:1.8rem;border-radius:4px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.9rem}
+.body{padding:1rem 1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem}
+.full{grid-column:1/-1}
+.lbl{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.25rem}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+
+/* Important box */
+.important{border:2px solid var(--led)}
+.important .head{background:var(--led-bg);border-bottom-color:var(--led)}
+.important .head h2{color:var(--led)}
+.important .letter{background:var(--led);color:var(--led-ink)}
+.important textarea{background:var(--led-field);border-color:var(--led);min-height:380px}
+
+/* Patient list: every card has the same height, so the page never shifts */
+.pl{display:flex;flex-direction:column;gap:.4rem;padding:.6rem}
+.pt{position:relative;text-align:start;display:flex;flex-direction:column;gap:.05rem;width:100%;min-height:4.6rem;padding:.5rem .7rem;padding-inline-end:3.4rem;border-inline-start-width:8px}
+.pt[data-st="Green"]{--st:var(--green)}
+.pt[data-st="Yellow"]{--st:var(--yellow)}
+.pt[data-st="Red"]{--st:var(--red)}
+.pt.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pt[data-st]{border-inline-start-color:var(--st)}
+.pt .name,.pt .meta,.pt .counts{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .name{font-weight:600;line-height:1.25}
+.pt .meta{font-size:.82rem;opacity:.9}
+.pt .counts{font-size:.74rem;opacity:.85}
+.pt.add{min-height:0;padding:.5rem .7rem;border-style:dashed;color:var(--muted);text-align:center;justify-content:center;border-inline-start-width:1px}
+.badge{position:absolute;inset-inline-end:.5rem;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.pt.on .badge{background:rgba(255,255,255,.2);color:var(--accent-ink)}
+.badge svg{width:24px;height:24px}
+svg.ic{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* One-tap choices, and the smaller summary that replaces them */
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:88px;padding:.55rem .5rem;font-size:.76rem;line-height:1.1;border-radius:8px;min-height:0}
+.chip svg{width:26px;height:26px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.st{flex-direction:row;gap:.5rem;min-width:0;padding:.45rem .85rem;font-size:.86rem}
+.chip.st.on{background:var(--surface);color:var(--ink);border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.compact .edit{display:none}
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-inline-start:.75rem;border-inline-start:6px solid var(--st,var(--line))}
+.pbar[data-st="Green"]{--st:var(--green)}
+.pbar[data-st="Yellow"]{--st:var(--yellow)}
+.pbar[data-st="Red"]{--st:var(--red)}
+.pmain{flex:1 1 10rem;min-width:0;display:flex;flex-direction:column}
+.pmain b{font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}
+.psub{font-size:.85rem;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.tag{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .75rem;border:1px solid var(--line);border-radius:99px;font-size:.88rem}
+.tag svg{width:20px;height:20px}
+
+/* Tasks and medications */
+.group{margin:.9rem 0 .2rem;font-weight:600;font-size:.82rem;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:.2rem}
+.check{display:flex;gap:.6rem;align-items:center;padding:.38rem .3rem;border-radius:5px;cursor:pointer}
+.check:hover{background:var(--soft)}
+.check input{width:18px;height:18px;flex:none;accent-color:var(--navy)}
+.check span{flex:1;font-size:.9rem}
+.check input:checked+span{color:var(--muted);text-decoration:line-through}
+button.link{border:none;background:none;color:var(--muted);padding:.2rem .5rem;min-height:0;font-size:.85rem}
+button.link:hover{color:var(--accent)}
+.addrow{display:flex;gap:.4rem;margin-top:.5rem}
+.addrow input{flex:1;min-width:0}
+
+/* View: one card per patient, read like an endorsement */
+.vtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin-bottom:.8rem}
+.vtop h2{margin:0;font-size:1.1rem;color:var(--accent)}
+.vtop .muted{font-size:.85rem;color:var(--muted)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:1rem;align-items:start}
+.vcard{border-inline-start:8px solid var(--st,var(--line))}
+.vcard[data-st="Green"]{--st:var(--green)}
+.vcard[data-st="Yellow"]{--st:var(--yellow)}
+.vcard[data-st="Red"]{--st:var(--red)}
+.vh{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding:.75rem 1rem;background:var(--soft);border-bottom:1px solid var(--line)}
+.vimp{margin:.8rem 1rem;padding:.6rem .8rem;border:2px solid var(--led);background:var(--led-field);border-radius:6px}
+.vimp .lbl{color:var(--led)}
+.vtext{white-space:pre-wrap;overflow-wrap:anywhere}
+.vsec{padding:0 1rem .8rem}
+.vsec .group{margin-top:.2rem}
+.vitem{display:flex;gap:.5rem;padding:.15rem 0;font-size:.92rem}
+.vitem.done span:last-child{color:var(--muted);text-decoration:line-through}
+.vnone{padding:.8rem 1rem;margin:0}
+
+/* Empty state */
+.empty{text-align:center;padding:3rem 1rem}
+.empty p{font-size:1.3rem;margin:0 0 1rem}
+.empty button{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.foot{max-width:1500px;margin:0 auto;padding-block:1rem 2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+.foot b{display:block;margin-bottom:.2rem;color:var(--ink)}
+.foot p{margin:.2rem 0}
+.toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:.5rem 1rem;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+/* Phones and touch screens */
+@media (pointer:coarse){
+  button.link{padding:.55rem .7rem}
+  .check{padding:.6rem .3rem}
+  .check input{width:22px;height:22px}
+}
+@media (max-width:700px){
+  input:not([type=checkbox]),textarea{font-size:16px}   /* stops iPhone zooming in on tap */
+  header{grid-template-columns:minmax(0,1fr);padding-block:.8rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:.6rem}
+  .clock b{font-size:1.6rem}
+  .toolbar>*{flex:1 1 calc(50% - .25rem)}
+  .toolbar #langBtn{margin-inline-start:0}
+  .more summary{justify-content:center}
+  header button,.more summary{min-height:44px}
+  main{gap:.75rem;padding:.75rem 0 1rem}
+  .body{padding:.85rem .8rem}
+  .important textarea{min-height:240px}
+  .chip{flex:1 1 calc(33.333% - .45rem);min-width:0}
+  .chip.st{flex:1 1 0;justify-content:center}
+  .contact{font-size:.8rem;gap:.2rem 1rem}
+}
+
+@media print{
+  .toolbar,.banner,.link,.addrow,.toast,.dialog{display:none}
+  header{background:#fff;color:#000;border-bottom:2px solid #000}
+  .t2{color:#333}
+  body{background:#fff;color:#000}
+  main{display:block}
+  .card{break-inside:avoid;margin-bottom:.6rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titlebox">
+    <input id="appTitle" class="t1" type="text" dir="auto" value="Name" aria-label="Page title" autocomplete="off" spellcheck="false">
+    <input id="appSub" class="t2" type="text" dir="auto" value="Electronic paper" aria-label="Page subtitle" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="clock" id="clock">
+    <div class="tm"><b id="clockTime"></b><span class="zone" data-i="makkah">🕋 Makkah</span></div>
+    <div class="dates"><span id="dateG"></span><span id="dateH"></span></div>
+  </div>
+  <div class="toolbar">
+    <button id="viewBtn" type="button" class="main">Patient cards</button>
+    <button id="copyBtn" type="button">Copy summary</button>
+    <button id="langBtn" type="button" lang="ar">العربية</button>
+    <details class="more" id="moreBox">
+      <summary data-i="more">More</summary>
+      <div class="menu">
+        <div class="mgroup" data-i="gThis">This patient</div>
+        <button id="clearBtn" type="button" class="danger" data-i="clearInfo">Clear information</button>
+        <button id="delBtn" type="button" class="danger" data-i="delPatient">Delete patient</button>
+        <div class="mgroup" data-i="gAll">All patients</div>
+        <button id="clearAllBtn" type="button" class="danger" data-i="clearAll">Clear all information</button>
+        <div class="mgroup" data-i="gPage">Page</div>
+        <button id="restartBtn" type="button" class="danger" data-i="restart">Restart page</button>
+      </div>
+    </details>
+  </div>
+  <div class="contact" dir="ltr">
+    <a href="https://x.com/NurseWaleed" target="_blank" rel="noopener noreferrer">X <b>@NurseWaleed</b></a>
+    <a href="https://www.linkedin.com/in/NurseWaleed" target="_blank" rel="noopener noreferrer">LinkedIn <b>NurseWaleed</b></a>
+    <a href="https://wa.me/966537774999" target="_blank" rel="noopener noreferrer">WhatsApp <b>0537774999</b></a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner" data-i="banner">Saved automatically in this browser. Closing the page does not delete your patients.</div>
+  <div class="banner warn" id="saveWarn" hidden data-i="warn">⚠️ This browser is not saving your patients, so they will be lost when you close the page. Try another browser, or open the page from its own link.</div>
+</div>
+
+<div class="wrap">
+<main>
+  <nav class="card" id="plist" aria-label="Patients"></nav>
+
+  <div id="form">
+    <section class="card" id="patientCard">
+      <div class="head">
+        <span class="letter">I</span><h2 data-i="patient">Patient</h2>
+        <button id="compactBtn" type="button" class="iconbtn push" aria-pressed="false" aria-label="Make smaller" title="Make smaller"></button>
+      </div>
+      <div class="body"><div class="grid">
+        <div class="edit"><label class="lbl" for="pname" data-i="patientName">Patient name</label><input id="pname" type="text" dir="auto" autocomplete="off"></div>
+        <div class="edit"><label class="lbl" for="mrn" data-i="mrn">MRN</label><input id="mrn" type="text" autocomplete="off"></div>
+        <div class="edit"><label class="lbl" for="room" data-i="room">Room number</label><input id="room" type="text" autocomplete="off"></div>
+        <div class="full edit"><span class="lbl" data-i="mobility">Mobility</span><div class="chips" id="mobChips"></div><input id="mobility" type="hidden"></div>
+        <div class="full edit"><span class="lbl" data-i="statusColor">Status color</span><div class="chips" id="stChips"></div><input id="pstatus" type="hidden"></div>
+        <div class="full" id="summary" hidden></div>
+      </div></div>
+    </section>
+
+    <section class="card important">
+      <div class="head"><span class="letter">!</span><h2 data-i="important">Important / do not miss</h2></div>
+      <div class="body">
+        <label class="lbl" for="alert" data-i="importantLbl">Whole handover: current problem, history, assessment, pending items, urgent alerts and anything the next shift must know</label>
+        <textarea id="alert" dir="auto"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <div class="card empty" id="emptyBox" hidden>
+    <p dir="auto" data-i="emptyMsg">شكلك ما عندك مرضى هاه يا الفاضي 😄</p>
+    <button id="emptyAdd" type="button" data-i="addPatient">+ Add patient</button>
+  </div>
+
+  <aside id="side" class="card" aria-label="Tasks and medications">
+    <div class="head"><h2 data-i="tasks">My tasks</h2></div>
+    <div class="body">
+      <div id="taskList"></div>
+      <div class="addrow"><input id="taskIn" type="text" dir="auto" data-p="taskPh" placeholder="Type a task" aria-label="Add a task" autocomplete="off"><button id="taskAdd" type="button" data-i="add">Add</button></div>
+      <div class="group" data-i="meds">Medications</div>
+      <div id="medList"></div>
+      <div class="addrow"><input id="medIn" type="text" dir="auto" data-p="medPh" placeholder="Medication, dose, route, time" aria-label="Add a medication" autocomplete="off"><button id="medAdd" type="button" data-i="add">Add</button></div>
+    </div>
+  </aside>
+
+  <section id="viewBox" aria-label="View" hidden></section>
+</main>
+</div>
+
+<div class="dialog" id="confirmBox" hidden>
+  <div class="dlg" role="alertdialog" aria-labelledby="confirmMsg">
+    <p id="confirmMsg"></p>
+    <div class="btns">
+      <button id="noBtn" type="button" data-i="cancel">Cancel</button>
+      <button id="yesBtn" type="button" class="danger" data-i="yes">Yes</button>
+    </div>
+  </div>
+</div>
+
+<footer class="wrap">
+  <div class="foot">
+    <b data-i="privTitle">Privacy</b>
+    <p data-i="priv1">This page does not send any information to a server. Everything you type is saved in your own browser, on your own device, and nobody else can see it, including the page's author. Clearing your browser data deletes what you saved.</p>
+    <p data-i="priv2">This page is a personal note-taking aid only. It is not a medical record or a clinical system, and it does not replace hospital systems or the bedside handover. You are responsible for following your hospital's policies and for keeping patient information confidential, so enter only what you are allowed to.</p>
+    <p data-i="priv3">The page is provided as is, without any warranty, and its author is not responsible for how it is used.</p>
+  </div>
+</footer>
+
+<div class="dialog" id="discBox">
+  <div class="dlg disc" role="alertdialog" aria-labelledby="discTitle">
+    <h2 id="discTitle" data-i="discTitle">Before you start</h2>
+    <p data-i="discIntro">This page only helps you keep your handover notes in order. It does not replace the hospital's systems or the bedside handover.</p>
+    <ul>
+      <li data-i="disc1">Receive every patient at the bedside, and see the patient yourself.</li>
+      <li data-i="disc2">Use your hospital's approved systems for records, orders and medications.</li>
+      <li data-i="disc3">Keep patient information private.</li>
+    </ul>
+    <div class="btns">
+      <button id="discLang" type="button" class="link" lang="ar">العربية</button>
+      <button id="discOk" type="button" class="ok" data-i="discOk">I understand</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var KEY='isbar_patient_handover_v1', TKEY='isbar_titles_v2', MAX=30;   // most patients in the list
+  var DEFAULT_TITLE='Name';
+  var FIELDS=['pname','mrn','room','mobility','pstatus','alert'];
+
+  var MOB=[ // [stored value, short label]
+    ['Ambulatory','Ambulatory'],
+    ['Ambulatory with Assistive Device','Assist device'],
+    ['Homebound','Homebound'],
+    ['Wheelchair-bound','Wheelchair'],
+    ['Bedbound','Bedbound'],
+    ['Bedridden','Bedridden']
+  ];
+  var ICON={
+    'Ambulatory':'<circle cx="14" cy="4.5" r="1.8"/><path d="M12.5 8.5l-2 5.5 3.5 3-.5 4M10.5 14l-2 4-2.5 2M12.5 9.5l3.5 2.5M12.5 9.5l-3.5 2"/>',
+    'Ambulatory with Assistive Device':'<circle cx="9" cy="5" r="1.6"/><path d="M9 9v5.5M9 14.5l-2.5 5.5M9 14.5l2.5 5.5M9 10l6 2.5M15 12.5V20"/>',
+    'Homebound':'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><circle cx="12" cy="12.5" r="1.6"/><path d="M9.3 20v-2.2a2.7 2.7 0 0 1 5.4 0V20"/>',
+    'Wheelchair-bound':'<circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/>',
+    'Bedbound':'<path d="M3 4v16M3 17h18M21 17v3"/><circle cx="8" cy="8.5" r="1.8"/><path d="M8 11.5V16h11"/>',
+    'Bedridden':'<path d="M3 5v15M3 17h18M21 17v3"/><circle cx="7.5" cy="12.5" r="1.8"/><path d="M11 14h8a2 2 0 0 1 2 2v1H11z"/>'
+  };
+  var STATUS=['Green','Yellow','Red'];
+  var DOT={Green:'🟢',Yellow:'🟡',Red:'🔴'};
+  var NBSP='\u00a0';   // keeps an empty line the same height as a filled one
+
+  // ---- Language: every word on the page lives here. Mobility names stay in English on purpose.
+  var LKEY='isbar_lang_v1', LANG='en';
+  var T={
+    en:{
+      banner:'Saved automatically in this browser. Closing the page does not delete your patients.',
+      warn:'⚠️ This browser is not saving your patients, so they will be lost when you close the page. Try another browser, or open the page from its own link.',
+      copy:'Copy summary', copyAll:'Copy all', view:'Patient cards', edit:'Back to edit', editThis:'Edit', more:'More',
+      gThis:'This patient', clearInfo:'Clear information', delPatient:'Delete patient',
+      gAll:'All patients', clearAll:'Clear all information', gPage:'Page', restart:'Restart page',
+      patient:'Patient', patientName:'Patient name', mrn:'MRN', room:'Room number', mobility:'Mobility', statusColor:'Status color',
+      important:'Important / do not miss',
+      importantLbl:'Whole handover: current problem, history, assessment, pending items, urgent alerts and anything the next shift must know',
+      tasks:'My tasks', meds:'Medications', taskPh:'Type a task', medPh:'Medication, dose, route, time', add:'Add', remove:'Remove',
+      emptyMsg:'No patients? Looks like you have plenty of free time 😄', addPatient:'+ Add patient',
+      patients:'Patients', patients1:'{n} patient', patientsN:'{n} patients',
+      patientN:'Patient {n}', roomN:'Room {n}', mrnN:'MRN {n}', noDetails:'No details yet',
+      tasks1:'{n} task', tasksN:'{n} tasks', meds1:'{n} med', medsN:'{n} meds',
+      makeSmaller:'Make smaller', showDetails:'Show details',
+      ask_one:'Clear this patient?', ask_del:'Delete this patient from the list?', ask_all:'Clear all patients?', ask_restart:'Restart the page? All patients will be erased.',
+      done_one:'Patient cleared', done_del:'Patient deleted', done_all:'All patients cleared', done_restart:'Page restarted',
+      cancel:'Cancel', yes:'Yes', copied:'Summary copied', copyBlocked:'Copy not allowed here',
+      Green:'Green', Yellow:'Yellow', Red:'Red', clockTitle:'Makkah time, 24-hour', makkah:'🕋 Makkah time',
+      privTitle:'Privacy',
+      priv1:"This page does not send any information to a server. Everything you type is saved in your own browser, on your own device, and nobody else can see it, including the page's author. Clearing your browser data deletes what you saved.",
+      priv2:"This page is a personal note-taking aid only. It is not a medical record or a clinical system, and it does not replace hospital systems or the bedside handover. You are responsible for following your hospital's policies and for keeping patient information confidential, so enter only what you are allowed to.",
+      priv3:'The page is provided as is, without any warranty, and its author is not responsible for how it is used.',
+      discTitle:'Before you start',
+      discIntro:"This page only helps you keep your handover notes in order. It does not replace the hospital's systems or the bedside handover.",
+      disc1:'Receive every patient at the bedside, and see the patient yourself.',
+      disc2:"Use your hospital's approved systems for records, orders and medications.",
+      disc3:"You are responsible for patient privacy: enter only what your hospital allows.",
+      discOk:'I understand',
+      viewTitle:'Handover: all patients', nothing:'Nothing written yet',
+      sHandover:'Patient handover', sPatient:'Patient:', sRoom:'Room:', sMobility:'Mobility:', sStatus:'Status:', sImportant:'⚠️ Important / do not miss', sMakkah:'Makkah time'
+    },
+    ar:{
+      banner:'تُحفظ البيانات تلقائيًا في هذا المتصفح، وإغلاق الصفحة لا يحذف مرضاك.',
+      warn:'⚠️ هذا المتصفح لا يحفظ مرضاك، وستضيع البيانات عند إغلاق الصفحة. جرّب متصفحًا آخر أو افتح الصفحة من رابطها.',
+      copy:'نسخ الملخص', copyAll:'نسخ الكل', view:'بطاقات المرضى', edit:'رجوع للتعديل', editThis:'تعديل', more:'المزيد',
+      gThis:'هذا المريض', clearInfo:'مسح المعلومات', delPatient:'حذف المريض',
+      gAll:'كل المرضى', clearAll:'مسح كل المعلومات', gPage:'الصفحة', restart:'إعادة تشغيل الصفحة',
+      patient:'المريض', patientName:'اسم المريض', mrn:'رقم الملف (MRN)', room:'رقم الغرفة', mobility:'الحركة', statusColor:'لون الحالة',
+      important:'مهم / لا يفوتك',
+      importantLbl:'التسليم كامل: المشكلة الحالية، التاريخ، التقييم، المعلّق، التنبيهات العاجلة، وأي شي لازم تعرفه الوردية التالية',
+      tasks:'مهامي', meds:'الأدوية', taskPh:'اكتب مهمة', medPh:'الدواء، الجرعة، الطريق، الوقت', add:'إضافة', remove:'حذف',
+      emptyMsg:'شكلك ما عندك مرضى هاه يا الفاضي 😄', addPatient:'+ إضافة مريض',
+      patients:'المرضى', patients1:'{n} مريض', patientsN:'{n} مريض',
+      patientN:'مريض {n}', roomN:'غرفة {n}', mrnN:'MRN {n}', noDetails:'ما فيه تفاصيل بعد',
+      tasks1:'{n} مهمة', tasksN:'{n} مهمة', meds1:'{n} دواء', medsN:'{n} دواء',
+      makeSmaller:'تصغير', showDetails:'إظهار التفاصيل',
+      ask_one:'مسح معلومات هذا المريض؟', ask_del:'حذف هذا المريض من القائمة؟', ask_all:'مسح كل المرضى؟', ask_restart:'إعادة تشغيل الصفحة؟ سيتم حذف كل المرضى.',
+      done_one:'تم مسح المريض', done_del:'تم حذف المريض', done_all:'تم مسح كل المرضى', done_restart:'تمت إعادة تشغيل الصفحة',
+      cancel:'إلغاء', yes:'نعم', copied:'تم نسخ الملخص', copyBlocked:'النسخ غير مسموح هنا',
+      Green:'أخضر', Yellow:'أصفر', Red:'أحمر', clockTitle:'توقيت مكة المكرمة، 24 ساعة', makkah:'🕋 توقيت مكة',
+      privTitle:'الخصوصية',
+      priv1:'هذي الصفحة لا ترسل أي معلومات إلى أي سيرفر. كل ما تكتبه يُحفظ في متصفحك على جهازك فقط، ولا يستطيع صاحب الصفحة ولا أي أحد آخر الاطلاع عليه. مسح بيانات المتصفح يحذف ما حفظته.',
+      priv2:'هذي الصفحة أداة شخصية لترتيب الملاحظات فقط، وليست سجلًا طبيًا ولا نظامًا سريريًا، ولا تغني عن أنظمة المستشفى ولا عن التسليم عند سرير المريض. أنت المسؤول عن الالتزام بسياسات مستشفاك وعن سرّية معلومات المرضى، فأدخل فقط ما يُسمح لك به.',
+      priv3:'الصفحة مقدّمة كما هي بدون أي ضمان، وصاحبها غير مسؤول عن طريقة استخدامها.',
+      discTitle:'قبل ما تبدأ',
+      discIntro:'هذي الصفحة تساعدك فقط على ترتيب ملاحظات التسليم، وما تغني عن أنظمة المستشفى ولا عن التسليم عند سرير المريض.',
+      disc1:'استلم كل مريض عند سريره (bedside)، وشوف المريض بنفسك.',
+      disc2:'استخدم أنظمة مستشفاك المعتمدة للسجلات والأوامر والأدوية.',
+      disc3:'أنت مسؤول عن خصوصية المرضى: أدخل فقط ما تسمح به سياسة مستشفاك.',
+      discOk:'فهمت',
+      viewTitle:'التسليم: كل المرضى', nothing:'ما فيه ملاحظات بعد',
+      sHandover:'تسليم المرضى', sPatient:'المريض:', sRoom:'الغرفة:', sMobility:'الحركة:', sStatus:'الحالة:', sImportant:'⚠️ مهم / لا يفوتك', sMakkah:'توقيت مكة'
+    }
+  };
+  function t(k,n){
+    var s=(T[LANG]&&T[LANG][k])||T.en[k]||k;
+    return n===undefined?s:s.replace('{n}',n);
+  }
+  function count(k,n){return t(k+(n===1?'1':'N'),n);}   // "1 task" / "3 tasks"
+  try{LANG=localStorage.getItem(LKEY)||'';}catch(e){LANG='';}
+  if(LANG!=='ar'&&LANG!=='en')LANG=/^ar/i.test(navigator.language||'')?'ar':'en';
+
+  function svg(v){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICON[v]+'</svg>';}
+  function plain(s){return (s||'').replace(/^[^A-Za-z]+/,'');}   // older saves had an emoji before the status
+  function openCount(a){return (a||[]).filter(function(x){return !x.done;}).length;}
+  function shortMob(v){var m=MOB.filter(function(x){return x[0]===v;})[0];return m?m[1]:'';}
+  function medText(x){return [x.name,x.dose,x.route].filter(Boolean).join(' ');}   // older saves kept dose and route apart
+
+  // ---- State: patients = [{d:{field:value}, t:[{text,done}], m:[{name,done}]}]
+  var patients=[], cur=0, tasks=[], meds=[], mode='';
+
+  function empty(){return {d:{},t:[],m:[]};}
+
+  function snap(){
+    var d={};
+    FIELDS.forEach(function(id){d[id]=$(id).value;});
+    return {
+      d:d,
+      t:tasks.map(function(x){return {text:x.text,done:x.done};}),
+      m:meds.map(function(x){return {name:x.text,done:x.done};}),
+      k:$('patientCard').classList.contains('compact')   // folded to one line
+    };
+  }
+
+  function load(p){
+    var d=(p||empty()).d||{};
+    FIELDS.forEach(function(id){$(id).value=d[id]||'';});
+    $('pstatus').value=plain(d.pstatus);
+    tasks=((p||{}).t||[]).map(function(x){return {text:x.text||'',done:!!x.done};});
+    meds=((p||{}).m||[]).map(function(x){   // older saves kept dose and route in separate fields
+      return {text:medText(x),done:!!x.done};
+    });
+    renderItems($('taskList'),tasks);
+    renderItems($('medList'),meds);
+    setCompactView(!!(p&&p.k));
+    syncChips();
+  }
+
+  // ---- Storage. Only these functions touch saved data.
+  function readStore(){
+    var raw;
+    try{raw=localStorage.getItem(KEY);}catch(e){return null;}
+    if(!raw)return null;
+    try{
+      var data=JSON.parse(raw);
+      return data&&Array.isArray(data.patients)?data:null;
+    }catch(e){
+      try{localStorage.setItem(KEY+'_unreadable',raw);}catch(x){}   // keep a copy instead of overwriting it
+      return null;
+    }
+  }
+
+  function writeStore(){
+    try{
+      localStorage.setItem(KEY,JSON.stringify({patients:patients,cur:cur}));
+      $('saveWarn').hidden=true;
+    }catch(e){
+      $('saveWarn').hidden=false;
+    }
+  }
+
+  function useStore(data){
+    patients=data.patients;
+    cur=Math.max(0,Math.min(Number(data.cur)||0,patients.length-1));
+  }
+
+  function restore(){
+    var data=readStore();
+    if(data)useStore(data);
+    else{patients=[empty()];cur=0;}   // first visit: one patient, add more with + Add patient
+  }
+
+  // ---- Save and draw. Saving happens only when you change something,
+  //      so an old tab can never overwrite newer data with its stale copy.
+  var viewing=false;   // the View page is never saved: the page always opens in edit mode
+
+  function render(){
+    var none=!patients.length;
+    if(none)viewing=false;
+    renderList();
+    var editing=!none&&!viewing;
+    $('plist').hidden=!editing;   // with no patients, the empty panel has the only Add button
+    $('form').hidden=!editing;
+    $('side').hidden=!editing;
+    $('emptyBox').hidden=!none;
+    $('viewBox').hidden=!viewing;
+    if(viewing)renderView();
+    $('viewBtn').textContent=t(viewing?'edit':'view');
+    $('copyBtn').textContent=t(viewing?'copyAll':'copy');
+    ['copyBtn','viewBtn','clearAllBtn'].forEach(function(id){$(id).disabled=none;});
+    ['clearBtn','delBtn'].forEach(function(id){$(id).disabled=!editing;});
+  }
+
+  function save(){
+    if(patients.length)patients[cur]=snap();
+    writeStore();
+    render();
+  }
+
+  function toast(m){
+    var t=$('toast');
+    t.textContent=m;
+    t.classList.add('show');
+    setTimeout(function(){t.classList.remove('show');},1800);
+  }
+
+  // ---- Patient list (rebuilt only when something visible changed; keeps its scroll position)
+  var lastSig='';
+
+  function renderList(){
+    if(patients.length)patients[cur]=snap();
+    var sig=JSON.stringify([LANG,cur,patients.map(function(p){
+      var d=p.d||{};
+      return [(d.pname||'').trim(),(d.room||'').trim(),d.pstatus||'',d.mobility||'',openCount(p.t),openCount(p.m)];
+    })]);
+    if(sig===lastSig)return;
+    lastSig=sig;
+
+    var box=$('plist');
+    var old=box.querySelector('.pl');
+    var sx=old?old.scrollLeft:0, sy=old?old.scrollTop:0;
+
+    box.innerHTML='';
+    var head=document.createElement('div');
+    head.className='head';
+    head.appendChild(el('h2','',t('patients')));
+    var total=document.createElement('span');
+    total.className='muted push';
+    total.textContent=count('patients',patients.length);
+    head.appendChild(total);
+    box.appendChild(head);
+    var wrap=document.createElement('div');
+    wrap.className='pl';
+
+    var onBtn=null;
+    patients.forEach(function(p,i){
+      var d=p.d||{};
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='pt'+(i===cur?' on':'');
+      if(plain(d.pstatus))b.dataset.st=plain(d.pstatus);
+
+      var name=document.createElement('span');
+      name.className='name';
+      name.textContent=(d.pname||'').trim()||t('patientN',i+1);
+      name.dir='auto';
+      b.appendChild(name);
+
+      var meta=document.createElement('span');
+      meta.className='meta';
+      meta.textContent=[(d.room||'').trim()?t('roomN',d.room.trim()):'',shortMob(d.mobility)].filter(Boolean).join(' · ')||NBSP;
+      b.appendChild(meta);
+
+      // Counts only appear when there is something to count
+      var nt=openCount(p.t), nm=openCount(p.m);
+      var counts=document.createElement('span');
+      counts.className='counts';
+      counts.textContent=[nt?count('tasks',nt):'',nm?count('meds',nm):''].filter(Boolean).join(' · ')||NBSP;
+      b.appendChild(counts);
+
+      if(ICON[d.mobility]){
+        var badge=document.createElement('span');
+        badge.className='badge';
+        badge.title=d.mobility;
+        badge.innerHTML=svg(d.mobility);
+        b.appendChild(badge);
+      }
+
+      b.onclick=function(){go(i);};
+      if(i===cur)onBtn=b;
+      wrap.appendChild(b);
+    });
+
+    if(patients.length<MAX){
+      var add=document.createElement('button');
+      add.type='button';
+      add.className='pt add';
+      add.textContent=t('addPatient');
+      add.onclick=addPatient;
+      wrap.appendChild(add);
+    }
+    box.appendChild(wrap);
+    wrap.scrollLeft=sx;
+    wrap.scrollTop=sy;
+    if(onBtn){   // keep the selected patient inside the visible part of the row
+      var w=wrap.getBoundingClientRect(), r=onBtn.getBoundingClientRect();
+      if(r.left<w.left||r.right>w.right)wrap.scrollLeft+=r.left-w.left-8;
+    }
+  }
+
+  function go(i){
+    patients[cur]=snap();
+    cur=i;
+    load(patients[cur]);
+    save();
+  }
+
+  function addPatient(){
+    if(patients.length>=MAX)return;
+    if(patients.length)patients[cur]=snap();
+    patients.push(empty());
+    cur=patients.length-1;
+    load(patients[cur]);
+    save();
+  }
+  $('emptyAdd').onclick=addPatient;
+
+  // ---- Mobility and status chips (tap again to clear)
+  function buildChips(){
+    MOB.forEach(function(m){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='chip';
+      b.dataset.f='mobility';
+      b.dataset.v=m[0];
+      b.innerHTML=svg(m[0])+'<span>'+m[1]+'</span>';
+      $('mobChips').appendChild(b);
+    });
+    STATUS.forEach(function(s){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='chip st';
+      b.dataset.f='pstatus';
+      b.dataset.v=s;
+      b.style.setProperty('--c','var(--'+s.toLowerCase()+')');
+      b.innerHTML='<span class="dot"></span><span></span>';
+      b.lastChild.textContent=t(s);
+      $('stChips').appendChild(b);
+    });
+    document.querySelectorAll('.chip').forEach(function(b){
+      b.onclick=function(){
+        var f=$(b.dataset.f);
+        f.value=(f.value===b.dataset.v)?'':b.dataset.v;
+        syncChips();
+        save();
+      };
+    });
+  }
+
+  function syncChips(){
+    document.querySelectorAll('.chip').forEach(function(b){
+      var on=$(b.dataset.f).value===b.dataset.v;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on);
+    });
+    renderSummary();
+  }
+
+  // ---- "Make smaller" folds the patient details into one professional line
+  function el(tag,cls,text){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(text!==undefined)e.textContent=text;
+    return e;
+  }
+
+  // Mobility and status tags, used by the folded summary and by the View cards
+  function tagsFor(d){
+    var st=plain(d.pstatus), tags=el('div','tags');
+    if(ICON[d.mobility]){
+      var m=el('span','tag');
+      m.innerHTML=svg(d.mobility);
+      m.appendChild(document.createTextNode(shortMob(d.mobility)));
+      tags.appendChild(m);
+    }
+    if(st){
+      var u=el('span','tag');
+      var dot=el('span','dot');
+      dot.style.setProperty('--c','var(--'+st.toLowerCase()+')');
+      u.appendChild(dot);
+      u.appendChild(document.createTextNode(t(st)));
+      tags.appendChild(u);
+    }
+    return tags;
+  }
+
+  function renderSummary(){
+    var d=snap().d, box=$('summary'), st=plain(d.pstatus);
+    box.innerHTML='';
+
+    var bar=el('div','pbar');
+    if(st)bar.dataset.st=st;
+
+    var main=el('div','pmain');
+    main.appendChild(el('b','',d.pname.trim()||t('patientN',cur+1)));
+    var sub=[d.room.trim()?t('roomN',d.room.trim()):'',d.mrn.trim()?t('mrnN',d.mrn.trim()):''].filter(Boolean).join(' · ');
+    main.appendChild(el('span','psub',sub||t('noDetails')));
+    bar.appendChild(main);
+
+    bar.appendChild(tagsFor(d));
+    box.appendChild(bar);
+  }
+
+  function setCompactView(on){
+    $('patientCard').classList.toggle('compact',on);
+    $('summary').hidden=!on;
+    var b=$('compactBtn'), label=t(on?'showDetails':'makeSmaller');
+    b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(on?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>';   // chevron down when folded, up when open
+    b.setAttribute('aria-label',label);
+    b.title=label;
+    b.setAttribute('aria-pressed',on);
+  }
+  $('compactBtn').onclick=function(){
+    setCompactView(!$('patientCard').classList.contains('compact'));
+    save();
+  };
+
+  // ---- Tasks and medications (same list behaviour)
+  function renderItems(el,arr){
+    el.innerHTML='';
+    arr.forEach(function(it,i){
+      var row=document.createElement('label');
+      row.className='check';
+
+      var cb=document.createElement('input');
+      cb.type='checkbox';
+      cb.checked=it.done;
+      cb.onchange=function(){it.done=cb.checked;renderItems(el,arr);save();};
+
+      var tx=document.createElement('span');
+      tx.textContent=it.text;
+      tx.dir='auto';
+
+      var rm=document.createElement('button');
+      rm.type='button';
+      rm.className='link';
+      rm.textContent=t('remove');
+      rm.setAttribute('aria-label',t('remove')+' '+it.text);
+      rm.onclick=function(e){e.preventDefault();arr.splice(i,1);renderItems(el,arr);save();};
+
+      row.appendChild(cb);
+      row.appendChild(tx);
+      row.appendChild(rm);
+      el.appendChild(row);
+    });
+  }
+
+  function addItem(inputId,arr,listId){
+    var inp=$(inputId), v=inp.value.trim();
+    if(!v)return;
+    arr.push({text:v,done:false});
+    inp.value='';
+    renderItems($(listId),arr);
+    save();
+    inp.focus({preventScroll:true});
+  }
+
+  function addTask(){addItem('taskIn',tasks,'taskList');}
+  function addMed(){addItem('medIn',meds,'medList');}
+  $('taskAdd').onclick=addTask;
+  $('medAdd').onclick=addMed;
+  [['taskIn',addTask],['medIn',addMed]].forEach(function(x){
+    $(x[0]).onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();x[1]();}};
+  });
+
+  // ---- Clear / delete / restart (always asks first, in a box that floats over the page)
+  function ask(m){
+    mode=m;
+    $('moreBox').open=false;
+    $('confirmMsg').textContent=t('ask_'+m);
+    $('confirmBox').hidden=false;
+    $('noBtn').focus({preventScroll:true});
+  }
+  function closeAsk(){$('confirmBox').hidden=true;}
+  $('clearBtn').onclick=function(){ask('one');};
+  $('delBtn').onclick=function(){ask('del');};
+  $('clearAllBtn').onclick=function(){ask('all');};
+  $('restartBtn').onclick=function(){ask('restart');};
+  $('noBtn').onclick=closeAsk;
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!$('confirmBox').hidden)closeAsk();
+  });
+
+  $('yesBtn').onclick=function(){
+    if(mode==='restart'){
+      patients=[];
+      cur=0;
+      try{localStorage.removeItem(DKEY);}catch(e){}
+    }else if(mode==='all'){
+      patients=patients.map(empty);
+    }else if(mode==='del'){
+      patients.splice(cur,1);
+      cur=Math.max(0,Math.min(cur,patients.length-1));
+    }else{
+      patients[cur]=empty();
+    }
+    load(patients[cur]);
+    save();
+    closeAsk();
+    toast(t('done_'+mode));
+    if(mode==='restart')showNotice(true);
+  };
+
+  document.addEventListener('click',function(e){   // click outside closes the More menu
+    var m=$('moreBox');
+    if(m.open&&!m.contains(e.target))m.open=false;
+  });
+
+  // ---- Date and time in Makkah (Asia/Riyadh): 24-hour clock, Gregorian and Hijri dates
+  function clockParts(now){
+    var ar=LANG==='ar', tz='Asia/Riyadh';
+    var day={timeZone:tz,day:'numeric',month:'long',year:'numeric'};
+    function fmt(locale,opt){
+      try{return new Intl.DateTimeFormat(locale,opt).format(now);}catch(e){return '';}
+    }
+    return {
+      time:fmt('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),
+      greg:fmt(ar?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{timeZone:tz,weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+      hijri:fmt(ar?'ar-SA-u-ca-islamic-umalqura-nu-latn':'en-u-ca-islamic-umalqura',day)
+    };
+  }
+
+  function stamp(now){
+    var c=clockParts(now);
+    return [c.greg,c.hijri,c.time].filter(Boolean).join(' · ');
+  }
+
+  function tick(){
+    var c=clockParts(new Date());
+    $('clockTime').textContent=c.time;
+    $('dateG').textContent=c.greg;
+    $('dateH').textContent=c.hijri;
+  }
+  (function loop(){   // refresh at the start of every minute, so the day and date change at midnight Makkah time
+    tick();
+    setTimeout(loop,60000-Date.now()%60000+50);
+  })();
+
+  // ---- Copy summary (laid out for WhatsApp: *bold* headings, ☐/☑ boxes, status emoji)
+  function patientLines(p,i){
+    var d=p.d||{}, L=[], st=plain(d.pstatus);
+    L.push('*'+t('sPatient')+'* '+((d.pname||'').trim()||t('patientN',i+1)));
+    if((d.mrn||'').trim())L.push('*MRN:* '+d.mrn.trim());
+    if((d.room||'').trim())L.push('*'+t('sRoom')+'* '+d.room.trim());
+    if(d.mobility)L.push('*'+t('sMobility')+'* '+d.mobility);
+    if(st)L.push('*'+t('sStatus')+'* '+(DOT[st]||'')+' '+t(st));
+    if((d.alert||'').trim())L.push('','*'+t('sImportant')+'*',d.alert.trim());
+    [[t('tasks'),(p.t||[]).map(function(x){return {text:x.text,done:x.done};})],
+     [t('meds'),(p.m||[]).map(function(x){return {text:medText(x),done:x.done};})]].forEach(function(sec){
+      if(!sec[1].length)return;
+      L.push('','*'+sec[0]+'*');
+      sec[1].forEach(function(x){L.push((x.done?'☑ ':'☐ ')+x.text);});
+    });
+    return L;
+  }
+
+  function summaryText(all){
+    var now=new Date();
+    patients[cur]=snap();
+    var L=['*'+t('sHandover')+'*',stamp(now)+' 🕋 ('+t('sMakkah')+')',''];
+    (all?patients:[patients[cur]]).forEach(function(p,k){
+      if(k)L.push('','──────────','');
+      L.push.apply(L,patientLines(p,all?k:cur));
+    });
+    return L.join('\n');
+  }
+
+  $('copyBtn').onclick=function(){
+    var s=summaryText(viewing);
+
+    function fallback(){   // for browsers without the clipboard API
+      var ta=document.createElement('textarea');
+      ta.value=s;
+      ta.style.cssText='position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok=false;
+      try{ok=document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);
+      toast(t(ok?'copied':'copyBlocked'));
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(s).then(function(){toast(t('copied'));},fallback);
+    }else{
+      fallback();
+    }
+  };
+
+  // ---- View: one card per patient, read-only, laid out like an endorsement
+  function vlist(title,items){
+    if(!items.length)return null;
+    var sec=el('div','vsec');
+    sec.appendChild(el('div','group',title));
+    items.forEach(function(x){
+      var row=el('div','vitem'+(x.done?' done':''));
+      row.appendChild(el('span','',x.done?'☑':'☐'));
+      var tx=el('span','',x.text);
+      tx.dir='auto';
+      row.appendChild(tx);
+      sec.appendChild(row);
+    });
+    return sec;
+  }
+
+  function viewCard(p,i){
+    var d=p.d||{}, st=plain(d.pstatus);
+    var card=el('article','card vcard');
+    if(st)card.dataset.st=st;
+
+    var head=el('div','vh');
+    var main=el('div','pmain');
+    var name=el('b','',(d.pname||'').trim()||t('patientN',i+1));
+    name.dir='auto';
+    main.appendChild(name);
+    var sub=[(d.room||'').trim()?t('roomN',d.room.trim()):'',(d.mrn||'').trim()?t('mrnN',d.mrn.trim()):''].filter(Boolean).join(' · ');
+    if(sub)main.appendChild(el('span','psub',sub));
+    head.appendChild(main);
+    head.appendChild(tagsFor(d));
+    var edit=el('button','link',t('editThis'));
+    edit.type='button';
+    edit.onclick=function(){viewing=false;cur=i;load(patients[cur]);save();};
+    head.appendChild(edit);
+    card.appendChild(head);
+
+    var filled=false;
+    if((d.alert||'').trim()){
+      filled=true;
+      var imp=el('div','vimp');
+      imp.appendChild(el('span','lbl',t('important')));
+      var txt=el('div','vtext',d.alert.trim());
+      txt.dir='auto';
+      imp.appendChild(txt);
+      card.appendChild(imp);
+    }
+    [vlist(t('tasks'),(p.t||[]).map(function(x){return {text:x.text,done:x.done};})),
+     vlist(t('meds'),(p.m||[]).map(function(x){return {text:medText(x),done:x.done};}))].forEach(function(sec){
+      if(sec){filled=true;card.appendChild(sec);}
+    });
+    if(!filled)card.appendChild(el('p','psub vnone',t('nothing')));
+    return card;
+  }
+
+  function renderView(){
+    var box=$('viewBox'), now=new Date();
+    box.innerHTML='';
+    var top=el('div','vtop');
+    top.appendChild(el('h2','',t('viewTitle')));
+    top.appendChild(el('span','muted',count('patients',patients.length)+' · '+stamp(now)+' 🕋'));
+    box.appendChild(top);
+    var grid=el('div','vgrid');
+    patients.forEach(function(p,i){grid.appendChild(viewCard(p,i));});
+    box.appendChild(grid);
+  }
+
+  $('viewBtn').onclick=function(){
+    $('moreBox').open=false;
+    if(patients.length)patients[cur]=snap();
+    viewing=!viewing;
+    render();
+  };
+
+  // ---- Language: Arabic flips the whole page right-to-left
+  function applyLang(){
+    var h=document.documentElement;
+    h.lang=LANG;
+    h.dir=LANG==='ar'?'rtl':'ltr';
+    document.querySelectorAll('[data-i]').forEach(function(n){n.textContent=t(n.dataset.i);});
+    document.querySelectorAll('[data-p]').forEach(function(n){n.placeholder=t(n.dataset.p);});
+    $('clock').title=t('clockTitle');
+    tick();
+    $('langBtn').textContent=LANG==='ar'?'English':'العربية';
+    $('langBtn').lang=LANG==='ar'?'en':'ar';
+    $('discLang').textContent=$('langBtn').textContent;
+    $('discLang').lang=$('langBtn').lang;
+    document.querySelectorAll('.chip.st').forEach(function(b){b.lastChild.textContent=t(b.dataset.v);});
+    setCompactView($('patientCard').classList.contains('compact'));
+    renderItems($('taskList'),tasks);
+    renderItems($('medList'),meds);
+    renderSummary();
+    lastSig='';
+    render();
+  }
+  $('discLang').onclick=function(){$('langBtn').click();};
+  // The notice shows on the first visit and again after Restart page, not on every visit
+  var DKEY='isbar_notice_v1';
+  function showNotice(on){
+    $('discBox').hidden=!on;
+    if(on)$('discOk').focus({preventScroll:true});
+  }
+  $('discOk').onclick=function(){
+    showNotice(false);
+    try{localStorage.setItem(DKEY,'1');}catch(e){}
+  };
+  $('langBtn').onclick=function(){
+    LANG=LANG==='ar'?'en':'ar';
+    try{localStorage.setItem(LKEY,LANG);}catch(e){}
+    applyLang();
+  };
+
+  // ---- Title and subtitle (editable, saved separately from the patients)
+  try{
+    var saved=JSON.parse(localStorage.getItem(TKEY)||'null')||{};
+    if(typeof saved.t==='string')$('appTitle').value=saved.t;
+    if(typeof saved.s==='string')$('appSub').value=saved.s;
+  }catch(e){}
+
+  function saveTitles(){
+    document.title=$('appTitle').value.trim()||DEFAULT_TITLE;
+    try{localStorage.setItem(TKEY,JSON.stringify({t:$('appTitle').value,s:$('appSub').value}));}catch(e){}
+  }
+  $('appTitle').addEventListener('input',saveTitles);
+  $('appSub').addEventListener('input',saveTitles);
+  $('appTitle').addEventListener('blur',function(){
+    if(!this.value.trim()){this.value=DEFAULT_TITLE;saveTitles();}
+  });
+  document.title=$('appTitle').value.trim()||DEFAULT_TITLE;
+
+  // ---- Start
+  restore();
+  buildChips();
+  load(patients[cur]);
+  applyLang();   // draws only; nothing is written until you change something
+  var seen=false;
+  try{seen=localStorage.getItem(DKEY)==='1';}catch(e){}
+  showNotice(!seen);
+
+  try{localStorage.setItem('isbar_probe','1');localStorage.removeItem('isbar_probe');}
+  catch(e){$('saveWarn').hidden=false;}
+
+  $('form').addEventListener('input',function(){renderSummary();save();});   // any typing in the patient form
+
+  // Another tab or window changed the patients: show its version
+  window.addEventListener('storage',function(e){
+    if(e.key!==KEY)return;
+    var data=readStore();
+    if(!data)return;
+    useStore(data);
+    lastSig='';
+    load(patients[cur]);
+    render();
+  });
+
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible')tick();
+  });
+  window.addEventListener('focus',tick);
+})();
+</script>
+</body>
+</html>
